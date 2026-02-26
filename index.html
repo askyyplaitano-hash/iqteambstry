@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>IQ | TEAM ヤ</title>
+<style>
+:root{ --blue:#0044ff; --cyan:#00d4ff; --glass:rgba(255,255,255,.06); }
+*{ margin:0; padding:0; box-sizing:border-box; }
+body{
+  font-family:'Segoe UI',sans-serif;
+  background:radial-gradient(circle at top,#000022,#000);
+  color:#fff;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  min-height:100vh;
+  padding:20px;
+}
+.card{
+  background:var(--glass);
+  backdrop-filter:blur(15px);
+  padding:60px 50px;
+  border-radius:24px;
+  width:100%;
+  max-width:440px;
+  text-align:center;
+  box-shadow:0 0 50px rgba(0,68,255,.7);
+  border:1px solid rgba(255,255,255,.1);
+}
+h1{
+  font-size:3rem;
+  margin-bottom:12px;
+  background:linear-gradient(90deg,var(--blue),var(--cyan));
+  -webkit-background-clip:text;
+  -webkit-text-fill-color:transparent;
+  animation:glow 2s ease-in-out infinite alternate;
+}
+@keyframes glow{
+  from{filter:drop-shadow(0 0 20px rgba(0,68,255,.5));}
+  to{filter:drop-shadow(0 0 30px rgba(0,212,255,.8));}
+}
+.subtitle{ font-size:1rem; color:rgba(255,255,255,.7); margin-bottom:50px; }
+.btn{
+  width:100%; padding:18px; margin:10px 0;
+  border-radius:999px; border:none;
+  font-weight:700; font-size:1rem;
+  cursor:pointer; transition:.3s;
+}
+.btn-main{
+  background:linear-gradient(90deg,var(--blue),var(--cyan));
+  color:#000; box-shadow:0 0 25px rgba(0,68,255,.6);
+}
+.btn-main:hover{ transform:scale(1.04) translateY(-3px); box-shadow:0 0 40px rgba(0,212,255,1); }
+.btn-register{
+  background:transparent; color:var(--cyan);
+  border:1.5px solid rgba(0,212,255,.4);
+}
+.btn-register:hover{ background:rgba(0,212,255,.08); transform:scale(1.02); border-color:var(--cyan); }
+.btn-anon{
+  background:transparent; color:rgba(255,255,255,.5);
+  border:1px solid rgba(255,255,255,.15);
+  font-size:.9rem; padding:14px;
+}
+.btn-anon:hover{ background:rgba(255,255,255,.05); color:#fff; }
+
+.divider{ color:rgba(255,255,255,.15); margin:4px 0; font-size:.8rem; }
+
+.logged-box{
+  display:none;
+  background:rgba(0,212,255,.06);
+  border:1px solid rgba(0,212,255,.2);
+  border-radius:16px;
+  padding:18px; margin-bottom:18px;
+}
+.logged-name{ font-size:1.05rem; font-weight:700; color:var(--cyan); margin-bottom:4px; }
+.logged-info{ font-size:.75rem; color:rgba(255,255,255,.45); }
+</style>
+</head>
+<body>
+<div class="card">
+  <h1>IQ | TEAM ヤ</h1>
+  <p class="subtitle" id="subtitle">Benvenuto! Come vuoi entrare?</p>
+
+  <div class="logged-box" id="logged-box">
+    <div class="logged-name" id="logged-name"></div>
+    <div class="logged-info" id="logged-info"></div>
+  </div>
+
+  <button class="btn btn-main"     id="btn-login"    onclick="openPopup('login')">Accedi</button>
+  <button class="btn btn-register" id="btn-register" onclick="openPopup('register')">Crea account</button>
+  <div class="divider">──────────────────</div>
+  <button class="btn btn-anon" onclick="location.href='home.html'">Continua come Anonimo</button>
+</div>
+
+<script>
+function openPopup(mode){
+  var w = 400, h = 560;
+  var left = Math.round(screen.width  / 2 - w / 2);
+  var top  = Math.round(screen.height / 2 - h / 2);
+  var popup = window.open(
+    'iqteam-auth-popup.html?mode=' + mode,
+    'iqteam_auth',
+    'width='  + w +
+    ',height='+ h +
+    ',left='  + left +
+    ',top='   + top  +
+    ',resizable=no,scrollbars=no,toolbar=no,menubar=no,location=no,status=no'
+  );
+  if(!popup) alert('Abilita i popup per questo sito nel browser.');
+}
+
+// Messaggio dal popup al completamento
+window.addEventListener('message', function(e){
+  if(!e.data || e.data.type !== 'iqteam_auth') return;
+  var u = e.data.user;
+  if(e.data.isAdmin){
+    location.href = 'fwuvibeo.html';
+    return;
+  }
+  document.getElementById('subtitle').textContent = 'Bentornato!';
+  document.getElementById('logged-name').textContent = u.username;
+  document.getElementById('logged-info').textContent = u.email;
+  document.getElementById('logged-box').style.display = 'block';
+  var bl = document.getElementById('btn-login');
+  bl.textContent = 'Vai alla Home';
+  bl.onclick = function(){ location.href = 'home.html'; };
+  document.getElementById('btn-register').style.display = 'none';
+});
+
+// Gia loggato?
+(function(){
+  try{
+    var s = JSON.parse(localStorage.getItem('iqteam_session') || 'null');
+    var d = JSON.parse(localStorage.getItem('iqteam_users')   || '{}');
+    if(!s) return;
+    // admin
+    if(s.email === 'askyy.plaitano@gmail.com'){
+      location.href = 'fwuvibeo.html'; return;
+    }
+    var u = d[s.username];
+    if(!u) return;
+    document.getElementById('subtitle').textContent = 'Bentornato!';
+    document.getElementById('logged-name').textContent = u.username;
+    document.getElementById('logged-info').textContent = u.email;
+    document.getElementById('logged-box').style.display = 'block';
+    var bl = document.getElementById('btn-login');
+    bl.textContent = 'Vai alla Home';
+    bl.onclick = function(){ location.href = 'home.html'; };
+    document.getElementById('btn-register').style.display = 'none';
+  }catch(e){}
+})();
+</script>
+</body>
+</html>

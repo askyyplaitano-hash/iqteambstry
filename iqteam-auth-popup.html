@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>IQ | TEAM — Accesso</title>
+<style>
+:root{ --blue:#0044ff; --cyan:#00d4ff; --glass:rgba(255,255,255,.06); }
+*{ margin:0; padding:0; box-sizing:border-box; }
+html,body{ height:100%; overflow:hidden; }
+body{
+  font-family:'Segoe UI',sans-serif;
+  background:radial-gradient(circle at top,#000022,#000);
+  color:#fff;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  position:relative;
+}
+.bg-dots{
+  position:fixed;inset:0;pointer-events:none;
+  background-image:radial-gradient(rgba(0,212,255,.12) 1px, transparent 1px);
+  background-size:30px 30px;
+  opacity:.35;
+}
+
+/* top bar */
+.top-bar{
+  position:fixed;top:0;left:0;right:0;
+  background:rgba(0,0,34,.95);
+  border-bottom:1px solid rgba(0,212,255,.15);
+  padding:10px 18px;
+  display:flex;align-items:center;justify-content:space-between;
+  z-index:10;
+}
+.top-left{ display:flex;align-items:center;gap:10px; }
+.top-brand{
+  font-size:.85rem;font-weight:800;
+  background:linear-gradient(90deg,var(--blue),var(--cyan));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+  letter-spacing:.05em;
+}
+.top-sep{ color:rgba(255,255,255,.15);font-size:.7rem; }
+.top-domain{ font-size:.65rem;color:rgba(255,255,255,.35); }
+.top-close{
+  background:none;border:none;color:rgba(255,255,255,.35);
+  cursor:pointer;font-size:1rem;width:26px;height:26px;
+  border-radius:6px;transition:.15s;display:flex;align-items:center;justify-content:center;
+}
+.top-close:hover{ color:#fff;background:rgba(255,255,255,.08); }
+
+/* card */
+.card{
+  width:100%;max-width:320px;
+  padding:30px 28px 24px;
+  margin-top:48px;
+  position:relative;z-index:1;
+}
+.card::before{
+  content:'';position:absolute;top:0;left:15%;right:15%;height:1px;
+  background:linear-gradient(90deg,transparent,rgba(0,212,255,.6),transparent);
+}
+
+/* dots */
+.dots{ display:flex;gap:5px;margin-bottom:16px;justify-content:center; }
+.dot{ height:2px;width:26px;border-radius:2px;background:rgba(255,255,255,.1);transition:background .3s; }
+.dot.on{ background:var(--cyan); }
+.dot.done{ background:rgba(0,212,255,.3); }
+
+h1{
+  font-size:1.4rem;text-align:center;margin-bottom:4px;font-weight:700;
+  background:linear-gradient(90deg,var(--blue),var(--cyan));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+}
+.sub{ font-size:.68rem;color:rgba(255,255,255,.45);text-align:center;margin-bottom:18px;line-height:1.5; }
+.sub a{ color:var(--cyan);text-decoration:none;font-weight:600;cursor:pointer; }
+.sub a:hover{ text-decoration:underline; }
+
+/* steps */
+.sv{ display:none;animation:fadeUp .2s ease both; }
+.sv.on{ display:block; }
+
+label{ display:block;font-size:.6rem;font-weight:700;color:rgba(0,212,255,.7);letter-spacing:.1em;text-transform:uppercase;margin-bottom:5px; }
+.fi{
+  width:100%;padding:11px 13px;
+  border-radius:10px;border:1.5px solid rgba(0,68,255,.45);
+  background:rgba(0,0,0,.5);color:#fff;
+  font-family:'Segoe UI',sans-serif;font-size:.83rem;
+  outline:none;transition:.2s;margin-bottom:11px;
+}
+.fi:focus{ border-color:var(--cyan);box-shadow:0 0 14px rgba(0,212,255,.25); }
+.fi::placeholder{ color:rgba(255,255,255,.25); }
+
+.pwd-wrap{ position:relative;margin-bottom:11px; }
+.pwd-wrap .fi{ margin-bottom:0;padding-right:66px; }
+.pwd-eye{
+  position:absolute;right:10px;top:50%;transform:translateY(-50%);
+  background:none;border:none;color:rgba(255,255,255,.35);
+  cursor:pointer;font-size:.62rem;font-family:'Segoe UI',sans-serif;
+  transition:color .15s;padding:3px;
+}
+.pwd-eye:hover{ color:#fff; }
+
+.pwdbar-wrap{ height:2px;background:rgba(255,255,255,.08);border-radius:2px;margin-bottom:11px;overflow:hidden; }
+.pwdbar{ height:100%;width:0;transition:width .3s,background .3s;border-radius:2px; }
+
+.err-box{
+  padding:8px 11px;border-radius:8px;font-size:.68rem;
+  margin-bottom:10px;display:none;line-height:1.4;
+  background:rgba(255,0,68,.07);border:1px solid rgba(255,0,68,.2);color:#ff6680;
+}
+
+.btn{
+  width:100%;padding:11px;border:none;border-radius:999px;
+  font-family:'Segoe UI',sans-serif;font-size:.82rem;font-weight:700;
+  cursor:pointer;transition:all .18s;position:relative;overflow:hidden;
+  margin-bottom:8px;letter-spacing:.03em;
+}
+.btn-main{
+  background:linear-gradient(90deg,var(--blue),var(--cyan));
+  color:#000;box-shadow:0 0 18px rgba(0,68,255,.45);
+}
+.btn-main:hover{ transform:translateY(-1px);box-shadow:0 0 28px rgba(0,212,255,.7); }
+.btn-main.ld{ color:transparent; }
+.btn-main.ld::after{
+  content:'';position:absolute;top:50%;left:50%;
+  transform:translate(-50%,-50%);width:15px;height:15px;
+  border:2px solid rgba(0,0,0,.2);border-top-color:#000;
+  border-radius:50%;animation:spin .7s linear infinite;
+}
+.btn-back{ background:transparent;border:1px solid rgba(255,255,255,.12);color:rgba(255,255,255,.45); }
+.btn-back:hover{ border-color:rgba(0,212,255,.35);color:#fff; }
+
+/* success */
+.success-ring{
+  width:52px;height:52px;border-radius:50%;
+  border:2px solid rgba(0,212,255,.4);
+  background:rgba(0,212,255,.06);
+  display:flex;align-items:center;justify-content:center;
+  font-size:1.3rem;margin:0 auto 14px;
+  animation:pop .35s cubic-bezier(.16,1,.3,1) both;
+  color:var(--cyan);font-weight:700;
+}
+
+@keyframes fadeUp{ from{opacity:0;transform:translateY(8px)} to{opacity:1;transform:translateY(0)} }
+@keyframes spin{ to{transform:rotate(360deg)} }
+@keyframes pop{ from{opacity:0;transform:scale(.4)} to{opacity:1;transform:scale(1)} }
+@keyframes shake{ 0%,100%{transform:translateX(0)} 20%{transform:translateX(-5px)} 40%{transform:translateX(5px)} 60%{transform:translateX(-3px)} 80%{transform:translateX(3px)} }
+</style>
+</head>
+<body>
+<div class="bg-dots"></div>
+
+<div class="top-bar">
+  <div class="top-left">
+    <span class="top-brand">IQ | TEAM</span>
+    <span class="top-sep">|</span>
+    <span class="top-domain" id="top-domain">iq-team.app</span>
+  </div>
+  <button class="top-close" onclick="window.close()">x</button>
+</div>
+
+<div class="card">
+  <div class="dots" id="dots"></div>
+  <h1 id="title">Accedi</h1>
+  <div class="sub" id="sub">Non hai un account? <a onclick="openMode('register')">Registrati</a></div>
+
+  <!-- LOGIN -->
+  <div class="sv on" id="sv-login">
+    <div class="err-box" id="err-login"></div>
+    <label>Email</label>
+    <input class="fi" type="email" id="l-email" placeholder="La tua email" onkeydown="if(event.key==='Enter')doLogin()">
+    <label>Password</label>
+    <div class="pwd-wrap">
+      <input class="fi" type="password" id="l-pwd" placeholder="La tua password" onkeydown="if(event.key==='Enter')doLogin()">
+      <button class="pwd-eye" type="button" onclick="toggleEye('l-pwd',this)">mostra</button>
+    </div>
+    <button class="btn btn-main" id="btn-login" onclick="doLogin()">ACCEDI</button>
+  </div>
+
+  <!-- REGISTER step 1: credenziali -->
+  <div class="sv" id="sv-reg1">
+    <div class="err-box" id="err-reg1"></div>
+    <label>Username</label>
+    <input class="fi" type="text" id="r-user" placeholder="Scegli un username">
+    <label>Email</label>
+    <input class="fi" type="email" id="r-email" placeholder="La tua email">
+    <label>Password</label>
+    <div class="pwd-wrap">
+      <input class="fi" type="password" id="r-pwd" placeholder="Min. 8 caratteri" oninput="chkPwd()">
+      <button class="pwd-eye" type="button" onclick="toggleEye('r-pwd',this)">mostra</button>
+    </div>
+    <div class="pwdbar-wrap"><div class="pwdbar" id="pwdbar"></div></div>
+    <label>Conferma password</label>
+    <input class="fi" type="password" id="r-pwd2" placeholder="Ripeti la password" onkeydown="if(event.key==='Enter')toStep2()">
+    <button class="btn btn-main" onclick="toStep2()">CONTINUA</button>
+  </div>
+
+  <!-- REGISTER step 2: profilo -->
+  <div class="sv" id="sv-reg2">
+    <div class="err-box" id="err-reg2"></div>
+    <label>Nome completo</label>
+    <input class="fi" type="text" id="r-nome" placeholder="Il tuo nome">
+    <label>Eta</label>
+    <input class="fi" type="number" id="r-age" placeholder="La tua eta" min="11" max="99">
+    <button class="btn btn-main" id="btn-reg" onclick="doRegister()">CREA ACCOUNT</button>
+    <button class="btn btn-back" onclick="goBack()">Indietro</button>
+  </div>
+
+  <!-- SUCCESS -->
+  <div class="sv" id="sv-success">
+    <div class="success-ring" id="success-icon">V</div>
+    <h1 id="ok-title" style="-webkit-text-fill-color:#fff">Fatto!</h1>
+    <p class="sub" id="ok-sub" style="margin-top:6px;margin-bottom:0">Chiusura in corso...</p>
+  </div>
+</div>
+
+<script>
+const DB_KEY  = 'iqteam_users';
+const SES_KEY = 'iqteam_session';
+const ADMIN_EMAIL = 'askyy.plaitano@gmail.com';
+const ADMIN_PWD   = 'iqteam';
+
+function getDB(){ try{ return JSON.parse(localStorage.getItem(DB_KEY)||'{}'); }catch{ return {}; } }
+function saveDB(d){ localStorage.setItem(DB_KEY, JSON.stringify(d)); }
+function saveSes(u){ localStorage.setItem(SES_KEY, JSON.stringify({email:u.email, username:u.username, ts:Date.now()})); }
+
+// Modalita dalla URL
+const urlMode = new URLSearchParams(location.search).get('mode') || 'login';
+
+// Mostra dominio del sito chiamante
+try{
+  if(document.referrer) document.getElementById('top-domain').textContent = new URL(document.referrer).hostname;
+}catch(e){}
+
+function setDots(cur, tot){
+  document.getElementById('dots').innerHTML =
+    Array.from({length:tot},(_,i)=>`<div class="dot ${i<cur?'done':i===cur?'on':''}"></div>`).join('');
+}
+function showSv(id){
+  document.querySelectorAll('.sv').forEach(el=>el.classList.remove('on'));
+  document.getElementById('sv-'+id).classList.add('on');
+}
+function openMode(m){
+  const isLogin = m==='login';
+  document.getElementById('title').textContent = isLogin ? 'Accedi' : 'Crea account';
+  document.getElementById('sub').innerHTML = isLogin
+    ? `Non hai un account? <a onclick="openMode('register')">Registrati</a>`
+    : `Hai gia un account? <a onclick="openMode('login')">Accedi</a>`;
+  document.getElementById('sub').style.display = '';
+  setDots(0, isLogin ? 1 : 2);
+  showSv(isLogin ? 'login' : 'reg1');
+  setTimeout(()=>{
+    const f = document.getElementById(isLogin ? 'l-email' : 'r-user');
+    if(f) f.focus();
+  }, 80);
+}
+openMode(urlMode);
+
+function toggleEye(id, btn){
+  const el = document.getElementById(id);
+  el.type = el.type==='password' ? 'text' : 'password';
+  btn.textContent = el.type==='password' ? 'mostra' : 'nascondi';
+}
+function chkPwd(){
+  const v = document.getElementById('r-pwd').value;
+  const b = document.getElementById('pwdbar');
+  let s = 0;
+  if(v.length>=8)s++; if(/[A-Z]/.test(v))s++; if(/[0-9]/.test(v))s++; if(/[^A-Za-z0-9]/.test(v))s++;
+  b.style.width  = ['0%','25%','50%','75%','100%'][s];
+  b.style.background = ['','#ff4444','#ffb347','#00d4ff','#00ff88'][s];
+}
+function showErr(id, msg){
+  const el = document.getElementById(id);
+  el.textContent = msg; el.style.display = 'block';
+  document.querySelector('.card').style.animation = 'shake .3s ease';
+  setTimeout(()=>document.querySelector('.card').style.animation='', 400);
+}
+function hideErr(id){ document.getElementById(id).style.display='none'; }
+
+// ── LOGIN ──
+function doLogin(){
+  hideErr('err-login');
+  const email = document.getElementById('l-email').value.trim();
+  const pwd   = document.getElementById('l-pwd').value;
+  if(!email || !email.includes('@')){ showErr('err-login','Inserisci una email valida.'); return; }
+  if(!pwd){ showErr('err-login','Inserisci la password.'); return; }
+
+  const btn = document.getElementById('btn-login');
+  btn.classList.add('ld'); btn.disabled = true;
+
+  setTimeout(()=>{
+    // Controlla admin
+    if(email === ADMIN_EMAIL && pwd === ADMIN_PWD){
+      localStorage.setItem('iq_admin','yes');
+      saveSes({ email: ADMIN_EMAIL, username: 'Admin' });
+      success({ email: ADMIN_EMAIL, username: 'Admin' }, 'login', true);
+      return;
+    }
+    // Utente normale
+    const db = getDB();
+    const u  = Object.values(db).find(x => x.email === email);
+    if(!u){ btn.classList.remove('ld'); btn.disabled=false; showErr('err-login','Nessun account trovato con questa email.'); return; }
+    if(u.password !== btoa(pwd)){ btn.classList.remove('ld'); btn.disabled=false; showErr('err-login','Password errata.'); return; }
+    saveSes(u);
+    success(u, 'login', false);
+  }, 700);
+}
+
+// ── REGISTER step 1 -> 2 ──
+function toStep2(){
+  hideErr('err-reg1');
+  const user  = document.getElementById('r-user').value.trim();
+  const email = document.getElementById('r-email').value.trim();
+  const pwd   = document.getElementById('r-pwd').value;
+  const pwd2  = document.getElementById('r-pwd2').value;
+  if(!user)                         { showErr('err-reg1','Inserisci un username.'); return; }
+  if(!email||!email.includes('@'))  { showErr('err-reg1','Email non valida.'); return; }
+  if(pwd.length < 8)                { showErr('err-reg1','Password di almeno 8 caratteri.'); return; }
+  if(pwd !== pwd2)                  { showErr('err-reg1','Le password non coincidono.'); return; }
+  const db = getDB();
+  if(Object.values(db).find(x=>x.username===user))  { showErr('err-reg1','Username gia in uso.'); return; }
+  if(Object.values(db).find(x=>x.email===email))    { showErr('err-reg1','Email gia registrata.'); return; }
+  setDots(1, 2);
+  showSv('reg2');
+  setTimeout(()=>document.getElementById('r-nome').focus(), 80);
+}
+
+function goBack(){
+  setDots(0, 2);
+  showSv('reg1');
+}
+
+// ── REGISTER step 2: salva ──
+function doRegister(){
+  hideErr('err-reg2');
+  const nome = document.getElementById('r-nome').value.trim();
+  const age  = document.getElementById('r-age').value.trim();
+  if(!nome)     { showErr('err-reg2','Inserisci il tuo nome.'); return; }
+  if(!age)      { showErr('err-reg2','Inserisci la tua eta.'); return; }
+
+  const btn = document.getElementById('btn-reg');
+  btn.classList.add('ld'); btn.disabled = true;
+
+  setTimeout(()=>{
+    const username = document.getElementById('r-user').value.trim();
+    const email    = document.getElementById('r-email').value.trim();
+    const pwd      = document.getElementById('r-pwd').value;
+    const u = { username, email, password: btoa(pwd), nome, age, date: new Date().toLocaleDateString('it-IT') };
+    const db = getDB(); db[username] = u; saveDB(db); saveSes(u);
+    btn.classList.remove('ld'); btn.disabled = false;
+    success(u, 'register', false);
+  }, 900);
+}
+
+// ── SUCCESS ──
+function success(user, type, isAdmin){
+  setDots(type==='login' ? 1 : 2, type==='login' ? 1 : 2);
+  document.getElementById('sub').style.display = 'none';
+  document.getElementById('ok-title').textContent =
+    type==='login' ? 'Ciao, ' + user.username + '!' : 'Benvenuto, ' + user.username + '!';
+  document.getElementById('ok-sub').textContent =
+    isAdmin ? 'Accesso admin. Reindirizzamento...' :
+    type==='login' ? 'Accesso effettuato. Chiusura...' : 'Account creato. Chiusura...';
+  showSv('success');
+
+  if(window.opener && !window.opener.closed){
+    window.opener.postMessage({ type:'iqteam_auth', user, authType: type, isAdmin }, '*');
+  }
+
+  setTimeout(()=>{
+    if(isAdmin){
+      // Chiudi il popup e manda l'opener a fwuvibeo.html
+      if(window.opener && !window.opener.closed) window.opener.location.href = 'fwuvibeo.html';
+    }
+    window.close();
+  }, 1200);
+}
+</script>
+</body>
+</html>

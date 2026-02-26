@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Join Us | IQ TEAM</title>
+<style>
+:root{ --blue:#0044ff; --cyan:#00d4ff; --glass:rgba(255,255,255,.06); }
+*{ margin:0; padding:0; box-sizing:border-box; }
+body{
+  font-family:'Segoe UI',sans-serif;
+  background:radial-gradient(circle at top,#000022,#000);
+  color:#fff; display:flex; justify-content:center;
+  align-items:center; min-height:100vh; padding:20px;
+}
+.back{
+  position:fixed; top:20px; left:20px;
+  color:var(--cyan); text-decoration:none;
+  font-size:.95rem; font-weight:600;
+  padding:10px 18px; background:rgba(0,68,255,.1);
+  backdrop-filter:blur(10px); border-radius:12px;
+  border:1px solid rgba(0,212,255,.3); transition:.2s;
+}
+.back:hover{ background:rgba(0,68,255,.2); transform:translateX(-3px); }
+.card{
+  background:var(--glass); backdrop-filter:blur(15px);
+  padding:50px 40px; border-radius:24px; width:100%; max-width:520px;
+  text-align:center; box-shadow:0 0 40px rgba(0,68,255,.7);
+  border:1px solid rgba(255,255,255,.1);
+}
+h1{
+  font-size:2.2rem; margin-bottom:30px;
+  background:linear-gradient(90deg,var(--blue),var(--cyan));
+  -webkit-background-clip:text; -webkit-text-fill-color:transparent;
+}
+input, select{
+  width:100%; padding:14px; margin:10px 0;
+  border-radius:14px; border:2px solid var(--blue);
+  background:#000; color:#fff; font-size:1rem;
+  font-family:'Segoe UI',sans-serif; outline:none; transition:.3s;
+}
+input:focus, select:focus{ border-color:var(--cyan); box-shadow:0 0 20px rgba(0,212,255,.5); }
+select{ cursor:pointer; }
+select option{ background:#000; color:#fff; }
+input::placeholder{ color:rgba(255,255,255,.4); }
+#customGame{ display:none; }
+button{
+  margin-top:20px; padding:14px 40px; border-radius:999px;
+  border:none; font-weight:800; font-size:1rem;
+  background:linear-gradient(90deg,var(--blue),var(--cyan));
+  color:#000; cursor:pointer; box-shadow:0 0 25px rgba(0,68,255,.6); transition:.2s;
+}
+button:hover{ transform:scale(1.05); box-shadow:0 0 35px rgba(0,212,255,1); }
+button:disabled{ opacity:.5; cursor:not-allowed; transform:none; }
+.sent{
+  display:none; color:var(--cyan); margin-top:15px;
+  font-size:1rem; font-weight:600;
+  animation:fadeIn .3s ease;
+}
+@keyframes fadeIn{ from{opacity:0;transform:translateY(-8px);} to{opacity:1;transform:translateY(0);} }
+</style>
+</head>
+<body>
+<a href="home.html" class="back">← Home</a>
+<div class="card">
+  <h1>Join Us</h1>
+
+  <select id="game">
+    <option value="">Scegli il tuo gioco principale</option>
+    <option>Clash Royale</option>
+    <option>Hollow Knight</option>
+    <option>Brawl Stars</option>
+    <option>Minecraft</option>
+    <option>Clash of Clans</option>
+    <option>FIFA Mobile</option>
+    <option>Marvel Rivals</option>
+    <option>Dungeons & Dragons</option>
+    <option>Fortnite</option>
+    <option>Valorant</option>
+    <option>League of Legends</option>
+    <option>Pokemon GO</option>
+    <option value="altro">Altro...</option>
+  </select>
+
+  <input id="customGame" type="text" placeholder="Specifica il gioco">
+
+  <select id="age">
+    <option value="">Seleziona la tua età</option>
+    <script>
+      for(let i = 11; i <= 22; i++) document.write(`<option>${i}</option>`);
+      document.write("<option>22+</option>");
+    </script>
+  </select>
+
+  <input id="phone" type="tel" placeholder="Numero di telefono">
+  <input id="email" type="email" placeholder="Indirizzo e-mail">
+
+  <button id="sendJoin">INVIA CANDIDATURA</button>
+  <div id="sent" class="sent">Candidatura inviata con successo!</div>
+</div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/11.2.0/firebase-app.js";
+import { getFirestore, collection, addDoc } from "https://www.gstatic.com/firebasejs/11.2.0/firebase-firestore.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyA_jHlu5kKMEiYOMH7SIgaSp7EVQxS49sk",
+  authDomain: "iq-team-bs.firebaseapp.com",
+  projectId: "iq-team-bs",
+  storageBucket: "iq-team-bs.appspot.com",
+  messagingSenderId: "1071412276730",
+  appId: "1:1071412276730:web:376b87b114c04b54b98843"
+};
+const app = initializeApp(firebaseConfig);
+const db = getFirestore(app);
+
+const gameSelect = document.getElementById("game");
+const customGameInput = document.getElementById("customGame");
+
+gameSelect.onchange = () => {
+  customGameInput.style.display = gameSelect.value === "altro" ? "block" : "none";
+  if(gameSelect.value === "altro") customGameInput.focus();
+  else customGameInput.value = "";
+};
+
+document.getElementById("sendJoin").onclick = async () => {
+  let game = gameSelect.value;
+  const age = document.getElementById("age").value;
+  const phone = document.getElementById("phone").value.trim();
+  const email = document.getElementById("email").value.trim();
+  const btn = document.getElementById("sendJoin");
+
+  if(game === "altro"){
+    game = customGameInput.value.trim();
+    if(!game){ alert("Specifica il gioco!"); return; }
+  }
+
+  if(!game || !age || !phone || !email){ alert("Compila tutti i campi!"); return; }
+  if(!email.includes('@') || !email.includes('.')){ alert("Email non valida!"); return; }
+
+  btn.disabled = true;
+  btn.textContent = "INVIO...";
+
+  try {
+    await addDoc(collection(db, "candidature"), {
+      game, age, phone, email,
+      data: new Date().toLocaleString('it-IT'),
+      timestamp: new Date().toISOString()
+    });
+    gameSelect.value = "";
+    customGameInput.style.display = "none";
+    customGameInput.value = "";
+    document.getElementById("age").value = "";
+    document.getElementById("phone").value = "";
+    document.getElementById("email").value = "";
+    const sent = document.getElementById("sent");
+    sent.style.display = "block";
+    setTimeout(() => sent.style.display = "none", 4000);
+  } catch(e) {
+    alert("Errore nell'invio. Riprova!");
+  } finally {
+    btn.disabled = false;
+    btn.textContent = "INVIA CANDIDATURA";
+  }
+};
+</script>
+</body>
+</html>

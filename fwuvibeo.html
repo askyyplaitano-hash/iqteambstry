@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Admin Panel | IQ TEAM</title>
+<style>
+:root{ --blue:#0044ff; --cyan:#00d4ff; --glass:rgba(255,255,255,.06); }
+*{ margin:0; padding:0; box-sizing:border-box; }
+body{
+  font-family:'Segoe UI',sans-serif;
+  background:radial-gradient(circle at top,#000022,#000);
+  color:#fff; padding:20px; min-height:100vh;
+}
+.back{
+  position:fixed; top:20px; left:20px;
+  color:var(--cyan); text-decoration:none;
+  font-size:.95rem; font-weight:600;
+  padding:10px 18px; background:rgba(0,68,255,.1);
+  backdrop-filter:blur(10px); border-radius:12px;
+  border:1px solid rgba(0,212,255,.3); transition:.2s; z-index:100;
+}
+.back:hover{ background:rgba(0,68,255,.2); transform:translateX(-3px); }
+h1{
+  text-align:center; padding:30px 20px 10px; font-size:2.5rem;
+  background:linear-gradient(90deg,var(--blue),var(--cyan));
+  -webkit-background-clip:text; -webkit-text-fill-color:transparent;
+}
+.buttons{
+  display:flex; justify-content:center;
+  gap:12px; margin:25px 20px; flex-wrap:wrap;
+}
+.buttons button{
+  padding:12px 28px; border-radius:999px; border:none;
+  font-weight:700; font-size:1rem;
+  background:linear-gradient(90deg,var(--blue),var(--cyan));
+  color:#000; cursor:pointer; transition:.2s;
+}
+.buttons button:hover{ transform:scale(1.05); box-shadow:0 0 25px rgba(0,212,255,.8); }
+.buttons button.danger{ background:linear-gradient(90deg,#ff0044,#ff4400); color:#fff; }
+.buttons button.logout{ background:rgba(255,255,255,.1); color:#fff; border:1px solid rgba(255,255,255,.2); }
+.buttons button.logout:hover{ background:rgba(255,255,255,.2); }
+.section{ max-width:1000px; margin:20px auto; display:none; }
+.section.active{ display:block; }
+.section-title{
+  text-align:center; color:var(--cyan);
+  font-size:1.5rem; margin-bottom:20px;
+  text-shadow:0 0 15px rgba(0,212,255,.7);
+}
+.empty-state{ text-align:center; padding:40px; color:rgba(255,255,255,.4); font-style:italic; }
+.card{
+  background:var(--glass); backdrop-filter:blur(14px);
+  border-radius:20px; padding:20px 25px; margin-bottom:15px;
+  border:1px solid rgba(0,212,255,.3); box-shadow:0 0 25px rgba(0,68,255,.4); transition:.3s;
+}
+.card:hover{ transform:translateY(-2px); box-shadow:0 0 35px rgba(0,212,255,.6); }
+.card-header{
+  display:flex; justify-content:space-between; align-items:center;
+  margin-bottom:12px; padding-bottom:12px;
+  border-bottom:1px solid rgba(255,255,255,.1); flex-wrap:wrap; gap:8px;
+}
+.card-date{ font-size:.85rem; color:rgba(255,255,255,.5); }
+.card-content{ color:#fff; line-height:1.6; word-wrap:break-word; margin-bottom:15px; font-size:1rem; }
+.card-actions{ display:flex; gap:10px; justify-content:flex-end; flex-wrap:wrap; }
+.card-actions button{
+  padding:8px 20px; border:none; border-radius:999px;
+  background:linear-gradient(90deg,var(--blue),var(--cyan));
+  color:#000; cursor:pointer; font-weight:600; font-size:.9rem; transition:.2s;
+}
+.card-actions button:hover{ transform:scale(1.05); }
+.card-actions button.delete{ background:linear-gradient(90deg,#ff0044,#ff4400); color:#fff; }
+.info-grid{ display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:10px; margin-bottom:15px; }
+.info-item{ background:rgba(0,0,0,.4); padding:10px 15px; border-radius:10px; border:1px solid rgba(0,212,255,.2); }
+.info-label{ font-size:.8rem; color:var(--cyan); margin-bottom:4px; }
+.info-value{ font-size:1rem; color:#fff; word-break:break-all; }
+</style>
+</head>
+<body>
+
+<a href="home.html" class="back">← Home</a>
+
+<h1>Admin Panel</h1>
+
+<div class="buttons">
+  <button onclick="showSection('anon')">Anonimi</button>
+  <button onclick="showSection('join')">Candidature</button>
+  <button class="danger" onclick="deleteAll()">Elimina tutto</button>
+  <button class="logout" onclick="logout()">Logout</button>
+</div>
+
+<div id="anon" class="section">
+  <h2 class="section-title">Domande Anonime</h2>
+  <div id="anonContent"></div>
+</div>
+
+<div id="join" class="section">
+  <h2 class="section-title">Candidature Ricevute</h2>
+  <div id="joinContent"></div>
+</div>
+
+<script>
+// Protezione: solo admin loggati
+if(localStorage.getItem("iq_admin") !== "yes"){
+  location.href = "login.html";
+}
+</script>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/11.2.0/firebase-app.js";
+import { getFirestore, collection, query, orderBy, onSnapshot, deleteDoc, doc, getDocs } from "https://www.gstatic.com/firebasejs/11.2.0/firebase-firestore.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyA_jHlu5kKMEiYOMH7SIgaSp7EVQxS49sk",
+  authDomain: "iq-team-bs.firebaseapp.com",
+  projectId: "iq-team-bs",
+  storageBucket: "iq-team-bs.appspot.com",
+  messagingSenderId: "1071412276730",
+  appId: "1:1071412276730:web:376b87b114c04b54b98843"
+};
+
+const app = initializeApp(firebaseConfig);
+const db = getFirestore(app);
+
+window.showSection = function(sec){
+  document.getElementById("anon").classList.toggle('active', sec === 'anon');
+  document.getElementById("join").classList.toggle('active', sec === 'join');
+}
+
+window.logout = function(){
+  localStorage.removeItem("iq_admin");
+  location.href = "index.html";
+}
+
+function downloadPNG(text, filename, type){
+  const canvas = document.createElement("canvas");
+  const ctx = canvas.getContext("2d");
+  canvas.width = 1200;
+  canvas.height = 800;
+
+  // Sfondo
+  const grad = ctx.createLinearGradient(0, 0, canvas.width, canvas.height);
+  grad.addColorStop(0, '#000011');
+  grad.addColorStop(1, '#000033');
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+  // Bordo glow
+  ctx.strokeStyle = "#00d4ff";
+  ctx.lineWidth = 8;
+  ctx.shadowColor = "#00d4ff";
+  ctx.shadowBlur = 35;
+  ctx.strokeRect(30, 30, canvas.width - 60, canvas.height - 60);
+  ctx.shadowBlur = 0;
+
+  // Angoli decorativi
+  ctx.fillStyle = "#00d4ff";
+  [[30,30],[canvas.width-90,30],[30,canvas.height-38],[canvas.width-90,canvas.height-38]].forEach(([x,y]) => {
+    ctx.fillRect(x, y, 60, 8);
+  });
+  [[30,30],[canvas.width-38,30],[30,canvas.height-90],[canvas.width-38,canvas.height-90]].forEach(([x,y]) => {
+    ctx.fillRect(x, y, 8, 60);
+  });
+
+  // Header
+  ctx.font = "bold 52px 'Segoe UI'";
+  ctx.fillStyle = "#00d4ff";
+  ctx.textAlign = "center";
+  ctx.fillText("IQ | TEAM ヤ", canvas.width / 2, 115);
+
+  // Linea
+  ctx.strokeStyle = "#0044ff";
+  ctx.lineWidth = 3;
+  ctx.shadowBlur = 0;
+  ctx.beginPath();
+  ctx.moveTo(150, 145);
+  ctx.lineTo(canvas.width - 150, 145);
+  ctx.stroke();
+
+  // Tipo
+  ctx.font = "bold 30px 'Segoe UI'";
+  ctx.fillStyle = "#ffffff";
+  ctx.fillText(type === 'anon' ? 'DOMANDA ANONIMA' : 'CANDIDATURA', canvas.width / 2, 200);
+
+  // Testo
+  ctx.font = "26px 'Segoe UI'";
+  ctx.fillStyle = "#e0e0e0";
+  ctx.textAlign = "left";
+  const maxW = canvas.width - 160;
+  let y = 280;
+
+  text.split("\n").forEach(line => {
+    let cur = "";
+    line.split(" ").forEach(word => {
+      const test = cur + word + " ";
+      if(ctx.measureText(test).width > maxW && cur){
+        ctx.fillText(cur, 80, y);
+        cur = word + " ";
+        y += 42;
+      } else cur = test;
+    });
+    if(cur.trim()) ctx.fillText(cur, 80, y);
+    y += 42;
+  });
+
+  // Footer
+  ctx.font = "20px 'Segoe UI'";
+  ctx.fillStyle = "#555";
+  ctx.textAlign = "center";
+  ctx.fillText(`Generato il ${new Date().toLocaleString('it-IT')}`, canvas.width / 2, canvas.height - 55);
+
+  const a = document.createElement("a");
+  a.download = filename;
+  a.href = canvas.toDataURL('image/png');
+  a.click();
+}
+
+// Anonimi
+onSnapshot(query(collection(db, "questions"), orderBy("data", "desc")), snap => {
+  const el = document.getElementById("anonContent");
+  el.innerHTML = snap.empty ? '<div class="empty-state">Nessuna domanda ricevuta</div>' : "";
+  snap.forEach(d => {
+    const data = d.data();
+    const card = document.createElement("div");
+    card.className = "card";
+    card.innerHTML = `
+      <div class="card-header">
+        <span class="card-date">${data.dataVisualizzata || data.data}</span>
+      </div>
+      <div class="card-content">${data.testo}</div>
+      <div class="card-actions">
+        <button class="dl">Download PNG</button>
+        <button class="delete del">Elimina</button>
+      </div>`;
+    card.querySelector('.dl').onclick = () => downloadPNG(data.testo, `domanda-${d.id.slice(0,8)}.png`, 'anon');
+    card.querySelector('.del').onclick = async () => {
+      if(confirm('Eliminare questa domanda?')) await deleteDoc(doc(db, "questions", d.id));
+    };
+    el.appendChild(card);
+  });
+});
+
+// Candidature
+onSnapshot(query(collection(db, "candidature"), orderBy("data", "desc")), snap => {
+  const el = document.getElementById("joinContent");
+  el.innerHTML = snap.empty ? '<div class="empty-state">Nessuna candidatura ricevuta</div>' : "";
+  snap.forEach(d => {
+    const data = d.data();
+    const card = document.createElement("div");
+    card.className = "card";
+    const txt = `GIOCO: ${data.game}\nETÀ: ${data.age}\nTELEFONO: ${data.phone}\nEMAIL: ${data.email}`;
+    card.innerHTML = `
+      <div class="card-header">
+        <span class="card-date">${data.data}</span>
+      </div>
+      <div class="info-grid">
+        <div class="info-item"><div class="info-label">Gioco</div><div class="info-value">${data.game}</div></div>
+        <div class="info-item"><div class="info-label">Età</div><div class="info-value">${data.age}</div></div>
+        <div class="info-item"><div class="info-label">Telefono</div><div class="info-value">${data.phone}</div></div>
+        <div class="info-item"><div class="info-label">Email</div><div class="info-value">${data.email}</div></div>
+      </div>
+      <div class="card-actions">
+        <button class="dl">Download PNG</button>
+        <button class="delete del">Elimina</button>
+      </div>`;
+    card.querySelector('.dl').onclick = () => downloadPNG(txt, `candidatura-${d.id.slice(0,8)}.png`, 'candidatura');
+    card.querySelector('.del').onclick = async () => {
+      if(confirm('Eliminare questa candidatura?')) await deleteDoc(doc(db, "candidature", d.id));
+    };
+    el.appendChild(card);
+  });
+});
+
+// Elimina tutto
+window.deleteAll = async () => {
+  if(!confirm("Eliminare TUTTO? Azione irreversibile!")) return;
+  const p = [];
+  (await getDocs(collection(db, "questions"))).forEach(d => p.push(deleteDoc(doc(db, "questions", d.id))));
+  (await getDocs(collection(db, "candidature"))).forEach(d => p.push(deleteDoc(doc(db, "candidature", d.id))));
+  await Promise.all(p);
+  alert("Eliminato tutto!");
+};
+
+showSection('anon');
+</script>
+</body>
+</html>
